@@ -22,11 +22,16 @@ const port = 3001;
 // app.use(bodyParser.urlencoded({ extended: true }));
 app.use(bodyParser.urlencoded({ extended: true }));
 
+app.use(bodyParser.urlencoded({ extended: true }));
 //get a random joke
 
 app.get("/random", (req, res) => {
   const random = Math.floor(Math.random() * programmingJokes.length) + 1;
   res.json(programmingJokes[random]);
+});
+
+app.get("/", (req, res) => {
+  res.json(programmingJokes);
 });
 
 //filter joke by type
@@ -77,20 +82,65 @@ app.put("/jokes/:id", (req, res) => {
   res.json(updatedJokes);
 });
 
+//for each lagauda //
+
+// let indexFound = -1;
+
+// programmingJokes.forEach((jokes, index) => {
+//   if (jokes.id === id) {
+//     indexFound = i;
+//   }
+// });
+
 //patch//
-app.patch(
-  "/jokes/:id",
-  (req,
-  (res) => {
-    const id = parseInt(req.params.id);
-    const vakojoke = programmingJokes.find((joke) => joke.id === id);
-    const updatedJokes = {
-      id: id,
-      jokeText: req.body.jokeText || vakojoke.jokeText,
-      jokeType: req.body.jokeType || vakojoke.jokeType,
-    };
-  })
-);
+app.patch("/jokes/:id", (req, res) => {
+  const id = parseInt(req.params.id);
+  const vakojoke = programmingJokes.find((joke) => joke.id === id);
+  const updatedJokes = {
+    id: id,
+    jokeText: req.body.jokeText || vakojoke.jokeText,
+    jokeType: req.body.jokeType || vakojoke.jokeType,
+  };
+});
+
+//delete method//
+app.delete("/jokes/:id", (req, res) => {
+  //1
+  //params linxu id lai int change garxu
+  const id = parseInt(req.params.id);
+  const jokeIndex = programmingJokes.findIndex((joke) => joke.id === id); //0
+  if (jokeIndex > -1) {
+    programmingJokes.splice(jokeIndex, 1);
+    console.log(programmingJokes);
+    res.json({
+      message: `${id} is deleted successfully`,
+    });
+  } else {
+    res.status(400).json({ message: `${id} not found` });
+  }
+});
+
+//delete all\\
+
+const apiKey = "hellos"; //api key own
+
+//delete all
+app.delete("/all", (req, res) => {
+  //1
+  const key = req.query.key;
+  console.log(key);
+  if (key === apiKey) {
+    // console.log(key)
+    programmingJokes = [];
+    res.status(200).json({
+      message: res.statusMessage,
+    });
+  } else {
+    res.status(403).json({
+      message: "not authorized",
+    });
+  }
+});
 
 app.listen(port, () => {
   console.log(`Example app listening on port http://localhost:${port}`);
