@@ -14,14 +14,18 @@
 
 // const express = require('express')
 
+import bodyParser from "body-parser";
 import express from "express";
 const app = express();
-const port = 3000;
+const port = 3001;
+//creating joke parse//
+// app.use(bodyParser.urlencoded({ extended: true }));
+app.use(bodyParser.urlencoded({ extended: true }));
 
 //get a random joke
 
 app.get("/random", (req, res) => {
-  const random = Math.floor(Math.random() * programmingJokes.length);
+  const random = Math.floor(Math.random() * programmingJokes.length) + 1;
   res.json(programmingJokes[random]);
 });
 
@@ -40,6 +44,53 @@ app.get("/jokes/:id", (req, res) => {
   const jokeFound = programmingJokes.find((joke) => joke.id === id); //backend === backend
   res.json(jokeFound);
 });
+
+//get all jokes//
+app.get("/jokes", (req, res) => {
+  res.json(programmingJokes);
+});
+
+//create a joke//
+app.post("/jokes", (req, res) => {
+  const newJoke = {
+    id: programmingJokes.length + 2,
+    jokeText: req.body.jokeText,
+    jokeType: req.body.jokeType,
+  };
+  programmingJokes.push(newJoke);
+  console.log(programmingJokes);
+  res.json(newJoke);
+});
+//put method//
+app.put("/jokes/:id", (req, res) => {
+  const id = parseInt(req.params.id);
+
+  const updatedJokes = {
+    id: id,
+    jokeText: req.body.jokeText,
+    jokeType: req.body.jokeType,
+  };
+  const indexFound = programmingJokes.findIndex((joke) => joke.id === id);
+  programmingJokes[indexFound] = updatedJokes;
+  console.log(programmingJokes);
+
+  res.json(updatedJokes);
+});
+
+//patch//
+app.patch(
+  "/jokes/:id",
+  (req,
+  (res) => {
+    const id = parseInt(req.params.id);
+    const vakojoke = programmingJokes.find((joke) => joke.id === id);
+    const updatedJokes = {
+      id: id,
+      jokeText: req.body.jokeText || vakojoke.jokeText,
+      jokeType: req.body.jokeType || vakojoke.jokeType,
+    };
+  })
+);
 
 app.listen(port, () => {
   console.log(`Example app listening on port http://localhost:${port}`);
